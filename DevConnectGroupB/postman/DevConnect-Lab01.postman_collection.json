@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "4b07343e-3a8b-4a83-bc53-5d658b27a101",
+    "name": "DevConnect - Lab 01",
+    "description": "Developer and Project module verification requests. Set baseUrl, and create two developers before testing project membership. Update skillIds/memberIds to match your local database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "developerId",
+      "value": "1"
+    },
+    {
+      "key": "memberDeveloperId",
+      "value": "2"
+    },
+    {
+      "key": "projectId",
+      "value": "1"
+    },
+    {
+      "key": "javaSkillId",
+      "value": "1"
+    },
+    {
+      "key": "springSkillId",
+      "value": "2"
+    },
+    {
+      "key": "developerSkill",
+      "value": "Java"
+    },
+    {
+      "key": "projectSkill",
+      "value": "Spring Boot"
+    },
+    {
+      "key": "nonMatchingSkill",
+      "value": "NoSuchSkill"
+    }
+  ],
+  "item": [
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create developer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"+91 9876543210\",\n  \"bio\": \"Backend developer interested in distributed systems.\",\n  \"yearsOfExperience\": 2.5,\n  \"githubUrl\": \"aarav-sharma\",\n  \"linkedinUrl\": \"https://www.linkedin.com/in/aarav-sharma\",\n  \"city\": \"Bengaluru\",\n  \"skillIds\": [{{javaSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.collectionVariables.set('developerId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create member developer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Meera Patel\",\n  \"email\": \"meera@example.com\",\n  \"phoneNumber\": \"+91 9876543211\",\n  \"bio\": \"Full-stack developer interested in collaboration tools.\",\n  \"yearsOfExperience\": 1,\n  \"githubUrl\": \"meera-patel\",\n  \"linkedinUrl\": \"https://www.linkedin.com/in/meera-patel\",\n  \"city\": \"Bengaluru\",\n  \"skillIds\": [{{springSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.collectionVariables.set('memberDeveloperId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List developers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Get developer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Replace developer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"+91 9876543210\",\n  \"bio\": \"Updated backend developer profile.\",\n  \"yearsOfExperience\": 3,\n  \"githubUrl\": \"aarav-sharma\",\n  \"linkedinUrl\": \"https://www.linkedin.com/in/aarav-sharma\",\n  \"city\": \"Pune\",\n  \"skillIds\": [{{javaSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Patch developer city only",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Bengaluru\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Search developers by skill",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill={{developerSkill}}"
+          }
+        },
+        {
+          "name": "Search developers with no matching skill (expect 200 [])",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill={{nonMatchingSkill}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Campus Collaboration Hub\",\n  \"description\": \"A platform for students to discover and collaborate on projects.\",\n  \"status\": \"OPEN\",\n  \"ownerId\": {{developerId}},\n  \"memberIds\": [{{memberDeveloperId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.id) pm.collectionVariables.set('projectId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Get project by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Replace project (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Campus Collaboration Hub v2\",\n  \"description\": \"Updated project description.\",\n  \"status\": \"IN_PROGRESS\",\n  \"ownerId\": {{developerId}},\n  \"memberIds\": [{{memberDeveloperId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Patch project status only",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Search projects by developer skill",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill={{projectSkill}}"
+          }
+        },
+        {
+          "name": "Get projects for developer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developer/{{developerId}}"
+          }
+        },
+        {
+          "name": "Get projects for member developer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developer/{{memberDeveloperId}}"
+          }
+        },
+        {
+          "name": "Search projects with no matching skill (expect 200 [])",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill={{nonMatchingSkill}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error checks",
+      "item": [
+        {
+          "name": "Duplicate developer (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma Duplicate\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"+91 9876543210\",\n  \"bio\": \"This request deliberately duplicates the first developer identity.\",\n  \"yearsOfExperience\": 2,\n  \"skillIds\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Unknown developer ID (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/99999999"
+          }
+        },
+        {
+          "name": "Unknown project ID (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/99999999"
+          }
+        }
+      ]
+    }
+  ]
+}
