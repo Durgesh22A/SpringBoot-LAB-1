@@ -1,97 +1,209 @@
-# DevConnect API - Group B (Lab 01)
+# DevConnect API – Spring Boot Lab 01
 
-Completed Spring Boot implementation for the Developer and Project modules in Spring Boot Lab 01.
+**Group:** Group B  
+**Project:** DevConnect API  
+**Repository:** [SpringBoot-LAB-1](https://github.com/Durgesh22A/SpringBoot-LAB-1)
 
-## Implemented functionality
+## Overview
 
-Both modules use request/response DTOs at controller boundaries, service-layer mapping, Spring Data JPA repositories, and PostgreSQL persistence.
+DevConnect is a RESTful backend application developed using Spring Boot. It provides APIs to manage developer profiles and collaborative projects.
 
-- Developer: create, list, retrieve by ID, full replacement (`PUT`), partial update (`PATCH`), and skill search.
-- Project: create, list, retrieve by ID, full replacement (`PUT`), partial update (`PATCH`), skill search, and lookup by developer ID.
-- Project lookup by developer includes projects the developer owns and projects they joined through `ProjectMember`.
-- Project skill search uses the entity model supplied in the starter: a project matches when its owner or at least one project member has the requested skill. `Project` does not contain a direct skill relationship in the starter.
-- Related entities are referenced by IDs on input and returned as bounded summaries. JPA entities are not returned by controllers.
-- Duplicate developer email, phone number, GitHub username, or LinkedIn URL is treated as a conflict.
-- Empty list/search results return `200 OK` with `[]`. Missing records return `404`; duplicate/database conflicts return `409`; invalid request data returns `400`.
+This project implements the Developer and Project modules as part of Spring Boot Lab 01. It follows a layered architecture and uses Data Transfer Objects (DTOs) to separate API requests and responses from database entities.
 
-## Requirements
+## Technologies Used
 
-- Java 17 or newer
-- PostgreSQL 13 or newer
-- Maven (or the included Maven wrapper)
+- Java 17+
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- PostgreSQL
+- H2 Database (testing)
+- Maven
+- Postman
 
-## Local database setup
+## Features
 
-Create a database and a local application user in PostgreSQL. Use your own password; do not commit it.
+### Developer Module
+- Create a developer profile.
+- Retrieve all developers.
+- Retrieve a developer by ID.
+- Perform full updates using PUT.
+- Perform partial updates using PATCH.
+- Search developers by skill.
+
+### Project Module
+- Create a project.
+- Retrieve all projects.
+- Retrieve a project by ID.
+- Perform full updates using PUT.
+- Perform partial updates using PATCH.
+- Search projects based on developer skills.
+- Retrieve projects associated with a particular developer.
+
+### Additional Features
+- Separate request and response DTOs.
+- Service-layer entity mapping.
+- Spring Data JPA repository queries.
+- PostgreSQL database integration.
+- Centralized exception handling.
+- Duplicate record detection.
+- Proper HTTP response statuses.
+- Relationship management between developers and projects.
+
+## Project Architecture
+
+The application follows a layered architecture:
+
+```text
+Controller
+    |
+    v
+Service
+    |
+    v
+Repository
+    |
+    v
+PostgreSQL Database
+```
+
+**Controller Layer:** Handles HTTP requests, responses and DTOs.
+
+**Service Layer:** Contains business logic and converts DTOs into entities and entities into response DTOs.
+
+**Repository Layer:** Handles database operations using Spring Data JPA and custom JPQL queries.
+
+**Entity Layer:** Defines the database models and relationships.
+
+**DTO Layer:** Defines the request and response structures exposed through the API.
+
+## Prerequisites
+
+Before running the application, install:
+
+1. Java Development Kit (JDK) 17 or newer.
+2. PostgreSQL 13 or newer.
+3. Maven or the included Maven Wrapper.
+4. Postman (for API testing).
+
+## Database Configuration
+
+### Step 1: Create the Database
+
+Open PostgreSQL and execute:
 
 ```sql
 CREATE DATABASE devconnectB;
-CREATE USER devconnect_b WITH PASSWORD 'replace-with-your-local-password';
-GRANT ALL PRIVILEGES ON DATABASE devconnectB TO devconnect_b;
+
+CREATE USER devconnect_b
+WITH PASSWORD 'your_local_password';
+
+GRANT ALL PRIVILEGES
+ON DATABASE devconnectB
+TO devconnect_b;
 ```
 
-For PostgreSQL versions/configurations that require explicit schema permissions, connect to `devconnectB` and run:
+For PostgreSQL configurations requiring explicit schema permissions, connect to `devconnectB` and execute:
 
 ```sql
 GRANT ALL ON SCHEMA public TO devconnect_b;
 ```
 
-Set the connection values in your terminal before starting the application.
+### Step 2: Configure Environment Variables
 
-### Windows PowerShell
+The application uses environment variables for database configuration.
+
+**Windows PowerShell:**
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5432/devconnectB"
 $env:DB_USERNAME = "devconnect_b"
-$env:DB_PASSWORD = "replace-with-your-local-password"
+$env:DB_PASSWORD = "your_local_password"
 $env:DDL_AUTO = "update"
-.\mvnw.cmd spring-boot:run
 ```
 
-### macOS / Linux
+**macOS / Linux:**
 
 ```bash
 export DB_URL="jdbc:postgresql://localhost:5432/devconnectB"
 export DB_USERNAME="devconnect_b"
-export DB_PASSWORD="replace-with-your-local-password"
+export DB_PASSWORD="your_local_password"
 export DDL_AUTO="update"
+```
+
+Never commit actual database passwords or credentials to GitHub.
+
+## Running the Application
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Durgesh22A/SpringBoot-LAB-1.git
+```
+
+Navigate to the Spring Boot project directory:
+
+```bash
+cd SpringBoot-LAB-1/DevConnectGroupB
+```
+
+Start the application.
+
+**Windows:**
+
+```cmd
+mvnw.cmd spring-boot:run
+```
+
+**macOS / Linux:**
+
+```bash
 ./mvnw spring-boot:run
 ```
 
-The application listens on `http://localhost:8080`. A local PostgreSQL database is required when running the application normally. The automated test profile uses an in-memory H2 database and does not require PostgreSQL.
+The application runs at:
 
-## Skills seed data
-
-The starter has a `Skill` entity but no skill-management endpoint. Run `db/seed-skills.sql` once against `devconnectB` to create sample skills. To find their generated IDs, run:
-
-```sql
-SELECT id, name, category FROM skills ORDER BY id;
+```text
+http://localhost:8080
 ```
 
-Use those IDs in `skillIds` when creating/updating a developer. Unknown IDs produce `404 Not Found`.
+## API Documentation
 
-## API endpoints
+Base URL:
 
-Base URL: `http://localhost:8080`
+```text
+http://localhost:8080
+```
 
-### Developers
+### 1. Developer APIs
 
-| Method | Endpoint | Purpose |
+| HTTP Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/v1/developers` | Create a developer |
-| `GET` | `/api/v1/developers` | List all developers |
-| `GET` | `/api/v1/developers/{id}` | Retrieve one developer |
-| `PUT` | `/api/v1/developers/{id}` | Replace all mutable profile fields |
-| `PATCH` | `/api/v1/developers/{id}` | Update only supplied fields |
-| `GET` | `/api/v1/developers/search?skill=Java` | Search by exact skill name, case-insensitive |
+| POST | `/api/v1/developers` | Create a developer |
+| GET | `/api/v1/developers` | Retrieve all developers |
+| GET | `/api/v1/developers/{id}` | Retrieve developer by ID |
+| PUT | `/api/v1/developers/{id}` | Fully update developer |
+| PATCH | `/api/v1/developers/{id}` | Partially update developer |
+| GET | `/api/v1/developers/search?skill=Java` | Search developers by skill |
 
-Developer request fields:
+### Developer Request Fields
 
-- `name` (string), `email` (string), `phoneNumber` (string), `bio` (string), `yearsOfExperience` (number) are required for `POST` and `PUT`.
-- `githubUrl` (the GitHub username stored by the starter model), `linkedinUrl`, and `city` are optional strings. An omitted optional field in a `PUT` is treated as `null`.
-- `skillIds` is an array of existing skill IDs. Omit it or pass `[]` on create for no skills; it is required in a `PUT` and `[]` removes all skills.
+| Field | Type | Description |
+|---|---|---|
+| name | String | Developer's full name |
+| email | String | Developer's email address |
+| phoneNumber | String | Developer's phone number |
+| bio | String | Developer's introduction |
+| yearsOfExperience | Number | Years of experience |
+| githubUrl | String | GitHub username |
+| linkedinUrl | String | LinkedIn profile URL |
+| city | String | Developer's city |
+| skillIds | Array | IDs of associated skills |
 
-Example create request:
+### Example: Create Developer
+
+**POST** `/api/v1/developers`
 
 ```json
 {
@@ -107,25 +219,38 @@ Example create request:
 }
 ```
 
-### Projects
+### 2. Project APIs
 
-| Method | Endpoint | Purpose |
+| HTTP Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/v1/projects` | Create a project |
-| `GET` | `/api/v1/projects` | List all projects |
-| `GET` | `/api/v1/projects/{id}` | Retrieve one project |
-| `PUT` | `/api/v1/projects/{id}` | Replace all mutable project fields and members |
-| `PATCH` | `/api/v1/projects/{id}` | Update only supplied fields |
-| `GET` | `/api/v1/projects/search?skill=Java` | Search projects by owner/member skill |
-| `GET` | `/api/v1/projects/developer/{developerId}` | Find projects owned by or joined by a developer |
+| POST | `/api/v1/projects` | Create a project |
+| GET | `/api/v1/projects` | Retrieve all projects |
+| GET | `/api/v1/projects/{id}` | Retrieve project by ID |
+| PUT | `/api/v1/projects/{id}` | Fully update project |
+| PATCH | `/api/v1/projects/{id}` | Partially update project |
+| GET | `/api/v1/projects/search?skill=Java` | Search projects by skill |
+| GET | `/api/v1/projects/developer/{developerId}` | Retrieve projects associated with a developer |
 
-Project request fields:
+### Project Request Fields
 
-- `title`, `description`, `status`, and `ownerId` are required for `POST` and `PUT`.
-- `status` must be one of `OPEN`, `IN_PROGRESS`, `COMPLETED`, or `CANCELLED`.
-- `memberIds` is a list of existing developer IDs. It may not contain the owner ID or duplicate IDs. An empty list removes all member associations.
+| Field | Type | Description |
+|---|---|---|
+| title | String | Project title |
+| description | String | Project description |
+| status | String | Current project status |
+| ownerId | Long | ID of the project owner |
+| memberIds | Array | IDs of project members |
 
-Example create request (replace IDs with IDs from your database):
+Supported project statuses:
+
+- OPEN
+- IN_PROGRESS
+- COMPLETED
+- CANCELLED
+
+### Example: Create Project
+
+**POST** `/api/v1/projects`
 
 ```json
 {
@@ -137,46 +262,172 @@ Example create request (replace IDs with IDs from your database):
 }
 ```
 
-## PUT and PATCH semantics
+Replace the example IDs with valid developer IDs from your database.
 
-`PUT` is a full replacement of the mutable fields in the relevant request DTO. Server-managed IDs and creation timestamps are preserved.
+## PUT vs PATCH
 
-`PATCH` updates only properties actually included in the JSON body. The DTO setters record which properties were supplied, so omitted properties remain unchanged even when their current value is `null`.
+The application supports both full and partial updates.
 
-- For developers, explicit `null` clears `githubUrl`, `linkedinUrl`, and `city`. Explicit `null` for required fields (`name`, `email`, `phoneNumber`, `bio`, or `yearsOfExperience`) is rejected with `400`. Explicit `null` or `[]` for `skillIds` clears skills.
-- For projects, explicit `null` for `title`, `description`, `status`, or `ownerId` is rejected with `400`. Explicit `null` or `[]` for `memberIds` removes all members.
+**PUT – Full Update**
 
-## Response DTOs
+- Replaces all mutable fields.
+- Required fields must be provided.
+- Omitted optional fields are treated as null.
+- Server-managed IDs and creation timestamps are preserved.
 
-Developer responses contain the developer ID, profile fields, a sorted list of skill names, and server-managed `createdAt`/`updatedAt` timestamps.
+**PATCH – Partial Update**
 
-Project responses contain project fields, `ownerId`/`ownerName`, bounded member summaries (`developerId`, `developerName`, `role`, `joinedAt`), and `createdAt`/`updatedAt`. They do not expose nested JPA entities, preventing recursive JSON relationships.
+- Updates only the fields supplied in the request.
+- Omitted fields remain unchanged.
+- Explicit null values are handled according to the field's rules.
 
-## Verification
+For developers:
+- Explicit null clears optional fields such as `githubUrl`, `linkedinUrl`, and `city`.
+- Explicit null for required fields is rejected.
+- Explicit null or an empty array for `skillIds` clears associated skills.
 
-Run the test suite:
+For projects:
+- Explicit null for required fields is rejected.
+- Explicit null or an empty array for `memberIds` removes all members.
+
+## Database Relationships
+
+The application maintains relationships between developers and projects.
+
+- A developer can own projects.
+- A developer can join projects as a member.
+- A project has an associated owner.
+- Projects can have multiple members.
+- Projects can be retrieved using a developer ID.
+
+Project skill-based search checks the skills of the project owner and its members, according to the existing entity model.
+
+The application uses bounded DTOs to represent related records instead of exposing nested JPA entity relationships.
+
+## Response Format
+
+Developer responses include:
+
+- Developer ID.
+- Profile information.
+- Skill names.
+- Creation and update timestamps.
+
+Project responses include:
+
+- Project ID.
+- Project title and description.
+- Project status.
+- Owner ID and owner name.
+- Member summaries.
+- Creation and update timestamps.
+
+Persistence entities are not directly exposed through controller responses.
+
+## HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 OK | Successful retrieval or update |
+| 201 Created | Resource successfully created |
+| 400 Bad Request | Invalid request data |
+| 404 Not Found | Requested resource does not exist |
+| 409 Conflict | Duplicate or database conflict |
+
+Empty list and search results return `200 OK` with an empty array.
+
+## Skill Seed Data
+
+The project includes a SQL script:
+
+```text
+db/seed-skills.sql
+```
+
+Execute this script against the `devconnectB` database to insert sample skills.
+
+To retrieve the generated skill IDs:
+
+```sql
+SELECT id, name, category
+FROM skills
+ORDER BY id;
+```
+
+Use these IDs in the `skillIds` field when creating or updating developers.
+
+## Testing
+
+The project includes an automated integration test suite.
+
+Run tests using:
+
+**Windows:**
+
+```cmd
+mvnw.cmd test
+```
+
+**macOS / Linux:**
 
 ```bash
 ./mvnw test
 ```
 
-(or `mvnw.cmd test` on Windows).
+The test profile uses an in-memory H2 database.
 
-A Postman collection is included at `postman/DevConnect-Lab01.postman_collection.json`. Import it into Postman, set `baseUrl` to `http://localhost:8080`, and set `javaSkillId` and `springSkillId` to the IDs returned by the SQL skill query. Run the developer creation requests first; their returned IDs populate the collection variables used by the project requests.
+### Postman Testing
 
-Checklist to verify against PostgreSQL:
+A Postman collection is included at:
 
-1. Create a developer and retrieve it by its returned ID.
-2. List developers and search for a seeded matching skill, then search for a non-matching skill.
-3. Perform a developer `PUT`, then a developer `PATCH` that changes only `city`; confirm all other fields remain unchanged.
-4. Create a project with a valid owner and member, retrieve it, list projects, and run project skill search.
-5. Retrieve projects for both the owner and a member using `/api/v1/projects/developer/{developerId}`.
-6. Perform project `PUT` and `PATCH`; verify omitted project fields and members remain unchanged during PATCH.
-7. Check unknown IDs (`404`), duplicate developer identity fields (`409`), invalid references (`404`), and invalid request values (`400`).
-8. Restart the application and confirm the created/updated records remain in PostgreSQL.
+```text
+postman/DevConnect-Lab01.postman_collection.json
+```
 
-## Notes
+Import the collection into Postman.
 
-- `src/test/resources/application.properties` configures H2 only for tests. Production/local runtime uses PostgreSQL settings from `src/main/resources/application.properties`.
-- No credentials are stored in the repository. Configure secrets using environment variables.
-- The project has not been pushed to a personal GitHub repository. Create your own repository and push this completed folder before submitting the link through the assignment form.
+Set the following variables:
+
+- `baseUrl` = `http://localhost:8080`
+- `javaSkillId` = ID of the Java skill in your database.
+- `springSkillId` = ID of the Spring skill in your database.
+
+Create developers first so the returned IDs can be used in subsequent project requests.
+
+### Verification Checklist
+
+Before submission, verify the following:
+
+- [ ] Create and retrieve a developer.
+- [ ] Retrieve all developers.
+- [ ] Perform a full developer update.
+- [ ] Perform a partial developer update.
+- [ ] Search developers using matching and nonmatching skills.
+- [ ] Create and retrieve a project.
+- [ ] Retrieve all projects.
+- [ ] Perform a full project update.
+- [ ] Perform a partial project update.
+- [ ] Search projects using matching and nonmatching skills.
+- [ ] Retrieve projects by developer ID.
+- [ ] Verify unknown IDs return 404.
+- [ ] Verify applicable duplicate cases return 409.
+- [ ] Confirm database changes persist after restarting the application.
+- [ ] Confirm API responses follow the DTO contracts.
+
+**Note:** These are verification steps, not a claim that every check has already passed. Mark them complete after executing them successfully.
+
+## Repository
+
+GitHub Repository:
+
+[https://github.com/Durgesh22A/SpringBoot-LAB-1](https://github.com/Durgesh22A/SpringBoot-LAB-1)
+
+## Author
+
+**Durgesh Kumar**
+
+Spring Boot Lab 01 – Group B
+
+---
+
+*This project was developed as part of the Spring Boot course at Scaler School of Technology.*
